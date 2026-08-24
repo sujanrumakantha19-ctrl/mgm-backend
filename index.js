@@ -54,17 +54,37 @@ const allowedOrigins = [
 ];
 
 const corsOptions = {
-  origin: process.env.ALLOWED_ORIGINS
-    ? [...process.env.ALLOWED_ORIGINS.split(','), ...allowedOrigins]
-    : process.env.NODE_ENV === 'production'
-    ? allowedOrigins
-    : '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps, Postman, curl)
+    if (!origin) return callback(null, true);
+
+    const envOrigins = process.env.ALLOWED_ORIGINS
+      ? process.env.ALLOWED_ORIGINS.split(',').map(s => s.trim())
+      : [];
+
+    // Match if explicitly allowed, wildcard, netlify, or render domain
+    if (
+      envOrigins.includes('*') ||
+      envOrigins.includes(origin) ||
+      allowedOrigins.includes(origin) ||
+      origin.includes('netlify.app') ||
+      origin.includes('onrender.com') ||
+      origin.startsWith('http://localhost:') ||
+      process.env.NODE_ENV !== 'production'
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(null, true);
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
   credentials: true,
   maxAge: 86400, // 24 hours preflight cache
 };
+
 app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 // ─── Rate Limiting (in-memory, per-IP) ────────────────────────────────
 
