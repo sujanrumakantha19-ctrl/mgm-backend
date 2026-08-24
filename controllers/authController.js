@@ -155,7 +155,7 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
     const sendEmail = require('../utils/sendEmail');
     await sendEmail({
       email: user.email,
-      subject: `Reset Your Password - ${process.env.FROM_NAME || 'Samy&Co'}`,
+      subject: `Reset Your Password - ${process.env.FROM_NAME || 'MGM Pushpam'}`,
       message: htmlMessage,
     });
 

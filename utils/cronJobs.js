@@ -230,7 +230,7 @@ async function checkTodayBirthdays() {
           entityId: staff._id.toString(),
           entityType: 'User',
           title: `Happy Birthday ${staff.name}! 🎂🎉`,
-          message: `Wishing you a very Happy Birthday from Samy & Co Land Promoters!`,
+          message: `Wishing you a very Happy Birthday from MGM Pushpam!`,
           type: 'birthday',
           isRead: false,
         });

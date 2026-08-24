@@ -29,6 +29,15 @@ exports.getUser = asyncHandler(async (req, res, next) => {
 // @route   POST /api/v1/users
 // @access  Private/Admin
 exports.createUser = asyncHandler(async (req, res, next) => {
+  const { generateRandomPassword } = require('../utils/passwordGen');
+
+  let password = req.body.password;
+  let generatedPassword = false;
+  if (!password || password.trim() === '') {
+    password = generateRandomPassword(10);
+    generatedPassword = true;
+  }
+
   const allowedFields = {
     name: req.body.name,
     initials: req.body.initials,
@@ -40,16 +49,45 @@ exports.createUser = asyncHandler(async (req, res, next) => {
     groupId: req.body.groupId,
     dob: req.body.dob,
     isActive: req.body.isActive,
-    password: req.body.password,
+    password,
   };
 
   Object.keys(allowedFields).forEach(key => allowedFields[key] === undefined && delete allowedFields[key]);
 
   const user = await User.create(allowedFields);
 
+  // Send credentials email (best-effort — never blocks or fails the request)
+  let emailSent = false;
+  if (user.email) {
+    try {
+      const { getAccountCredentialsTemplate } = require('../utils/emailTemplates');
+      const sendEmail = require('../utils/sendEmail');
+      const loginUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login`;
+      const roleLabel = user.role === 'partner' ? 'Channel Partner' : user.role === 'admin' ? 'Admin' : 'Staff';
+
+      await sendEmail({
+        email: user.email,
+        subject: `Your ${roleLabel} Account - ${process.env.FROM_NAME || 'MGM Pushpam'}`,
+        message: getAccountCredentialsTemplate({
+          userName: user.name,
+          email: user.email,
+          password,
+          loginUrl,
+          roleLabel,
+        }),
+      });
+      emailSent = true;
+    } catch (err) {
+      const logger = require('../utils/logger');
+      logger.error(`Failed to send credentials email to ${user.email}: ${err.message}`);
+    }
+  }
+
   res.status(201).json({
     success: true,
     data: user,
+    emailSent,
+    ...(generatedPassword ? { passwordGenerated: true } : {}),
   });
 });
 
