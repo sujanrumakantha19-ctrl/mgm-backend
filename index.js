@@ -45,46 +45,28 @@ app.use(
 // Compress responses
 app.use(compression());
 
-// CORS configuration
-const allowedOrigins = [
-  'capacitor://localhost',
-  'https://localhost',
-  'http://localhost:5173',
-  'http://localhost:3000',
-];
+// ─── Universal Bulletproof CORS (Express 5 compatible) ─────────────────
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Origin, X-Requested-With, Content-Type, Accept, Authorization, Cache-Control, Pragma'
+  );
+  res.setHeader('Access-Control-Max-Age', '86400');
 
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, Postman, curl)
-    if (!origin) return callback(null, true);
-
-    const envOrigins = process.env.ALLOWED_ORIGINS
-      ? process.env.ALLOWED_ORIGINS.split(',').map(s => s.trim())
-      : [];
-
-    // Match if explicitly allowed, wildcard, netlify, or render domain
-    if (
-      envOrigins.includes('*') ||
-      envOrigins.includes(origin) ||
-      allowedOrigins.includes(origin) ||
-      origin.includes('netlify.app') ||
-      origin.includes('onrender.com') ||
-      origin.startsWith('http://localhost:') ||
-      process.env.NODE_ENV !== 'production'
-    ) {
-      return callback(null, true);
-    }
-
-    return callback(null, true);
-  },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
-  credentials: true,
-  maxAge: 86400, // 24 hours preflight cache
-};
-
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+  // Handle all preflight requests instantly
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
 
 // ─── Rate Limiting (in-memory, per-IP) ────────────────────────────────
 
