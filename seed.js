@@ -79,7 +79,7 @@ const seed = async () => {
   await ChannelPartner.create({
     userId: cpUser._id,
     name: 'Channel Partner',
-    companyName: 'MGM Associate Partner',
+    companyName: 'MGM Properties Partner',
     phone: '+91 76674 24977',
     email: 'cp@gmail.com',
     city: 'Madurai',

@@ -3,7 +3,7 @@
  */
 
 const getPasswordResetTemplate = ({ userName, resetUrl, validMinutes = 10 }) => {
-  const brandName = process.env.FROM_NAME || 'MGM Pushpam';
+  const brandName = process.env.FROM_NAME || 'MGM Properties';
 
   return `
 <!DOCTYPE html>
@@ -204,7 +204,7 @@ const getPasswordResetTemplate = ({ userName, resetUrl, validMinutes = 10 }) => 
 };
 
 const getAccountCredentialsTemplate = ({ userName, email, password, loginUrl, roleLabel = 'Account', linkedExisting = false }) => {
-  const brandName = process.env.FROM_NAME || 'MGM Pushpam';
+  const brandName = process.env.FROM_NAME || 'MGM Properties';
 
   return `
 <!DOCTYPE html>
